@@ -48,10 +48,10 @@ recipient, Francis T. Edwards Award for Scholastic Achievement.
 - **Migration:** estate discovery, dependency mapping, wave planning, cutover,
   and tested rollback. Datacenter transitions for production SaaS.
 
-## The eighteen public labs
+## The nineteen public labs
 
 Each is deployed against the live platform it is about, verified, then torn
-down -- most the same day, and the two that cannot be are said so below. Every
+down -- most the same day, and the three that cannot be are said so below. Every
 one ends in a test that can fail, and every README documents the bugs the build
 found in itself. All are at github.com/zuqdah.
 
@@ -142,6 +142,24 @@ found in itself. All are at github.com/zuqdah.
     Entra ID sign-in, Azure RBAC and no local admin account, driven by GitHub
     Actions over OIDC, and graded by Pester-tested code that reports Unknown,
     never a pass, unless it can prove the upgrade actually drained the nodes.
+19. **the-restore-left-things-behind** — a SQL Server 2022 database restored
+    onto Azure SQL Managed Instance: both restores succeeded and the restored
+    database held everything inside it (tables, user, view, CLR assembly), yet
+    the login, the SQL Agent job, the linked server, CLR execution and a
+    cross-database view were all broken, because those live in master, msdb
+    and instance configuration, which a backup does not carry. Scripting the
+    instance-level objects onto the instance made all five work. The same five
+    were then tried on Azure SQL Database and refused, each with its own error
+    (the restore itself, Agent jobs, linked servers, CLR assemblies and
+    three-part names) -- the usual reason a migration lands on a managed
+    instance, measured rather than asserted. Two findings: the managed
+    instance's RESTORE returned no completion message at all, so success is
+    judged by the database being ONLINE; and the cross-database view started
+    working only when the second database was restored beside the first.
+    Terraform and GitHub Actions over OIDC, backups through a short-lived user
+    delegation SAS, and the whole drill also run for free in CI between two
+    SQL Server containers. The instance runs on Microsoft's free Managed
+    Instance offer and is kept, stopped, between runs rather than torn down.
 
 ## Where to point a reader first
 
@@ -150,6 +168,8 @@ what the reader cares about, using the descriptions above:
 
 - Migration and cutover risk: sql-migration-with-rollback, then
   before-the-first-sync.
+- SQL Server to Azure SQL Managed Instance, or Managed Instance versus SQL
+  Database: the-restore-left-things-behind, then sql-migration-with-rollback.
 - Identity and access: entra-cutover-without-lockout, then
   least-privilege-proven.
 - Resilience and failure handling: disaster-recovery-actually-failed-over, then
